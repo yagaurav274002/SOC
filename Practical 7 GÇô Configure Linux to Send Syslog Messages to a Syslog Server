@@ -1,0 +1,90 @@
+Aim: To configure a Linux client system to forward Syslog messages to a remote Syslog Server and read the received logs.
+
+Requirements:
+- Ubuntu Linux client
+- Syslog Server
+- Terminal
+- rsyslog package
+- Network connectivity between client and server
+Step 1: Update the package repository
+sudo apt update
+
+
+Step 2: Install rsyslog
+sudo apt install rsyslog
+
+
+Check the service:
+systemctl status rsyslog
+
+
+Step 3: Configure the client to send remote logs
+Open the configuration file:
+sudo nano /etc/rsyslog.conf
+
+
+Enable the preservation of the Fully Qualified Domain Name (FQDN):
+$PreserveFQDN on
+
+
+Add the following line for UDP logging:
+*.* @SERVER_IP:514
+
+
+For TCP logging, use:
+*.* @@SERVER_IP:514
+
+
+Replace SERVER_IP with your actual Syslog Server IP address.
+
+Difference:
+Symbol	Protocol
+@	UDP
+@@	TCP
+
+Step 4: Configure an optional message queue
+The manual provides these optional settings:
+$ActionQueueFileName queue
+$ActionQueueMaxDiskSpace 1g
+$ActionQueueSaveOnShutdown on
+$ActionQueueType LinkedList
+$ActionResumeRetryCount -1
+
+
+These settings help queue log messages if the remote server becomes unavailable.
+
+Save the file using Ctrl + O, Enter and Ctrl + X.
+Step 5: Restart the rsyslog service
+sudo systemctl restart rsyslog
+
+
+This applies the client configuration.
+Step 6: Verify received logs on the server
+On the Syslog Server, list the log directory:
+ls /var/log/
+
+
+Navigate to the client log directory:
+ls /var/log/client-hostname/
+
+
+Read the log file:
+cat /var/log/client-hostname/syslog.log
+
+
+You can also use:
+tail -f /var/log/client-hostname/syslog.log
+
+
+Step 7: Test log forwarding
+On the client machine, execute:
+logger "This is a test log message from the client."
+
+
+On the server, search for the message:
+grep "This is a test log message" /var/log/client-hostname/syslog.log
+
+
+Expected result: The message generated on the client should be received by the Syslog Server.
+
+Result: Successfully configured Linux to forward Syslog messages to a remote server and verified the received logs.

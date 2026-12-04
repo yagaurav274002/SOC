@@ -1,0 +1,100 @@
+Aim: To investigate a SQL Injection attack on a MySQL database by analyzing a previously captured PCAP file using Wireshark.
+
+Requirements:
+- CyberOps Workstation VM
+- Wireshark
+- SQL_Lab.pcap
+- Terminal
+This practical is based on analyzing an existing network capture, not performing an attack on a live database.
+Step 1: Open Wireshark and load the PCAP file
+1. Start CyberOps Workstation VM.
+2. Open Applications.
+3. Select CyberOPS → Wireshark.
+4. Click Open.
+5. Navigate to:
+/home/analyst/lab.support.files/
+
+6. Find and open:
+SQL_Lab.pcap
+
+The capture contains approximately 441 seconds of network traffic related to the SQL injection attack.
+Step 2: View the SQL Injection attack
+1. Find packet number 13.
+2. Right-click the packet.
+3. Select Follow → HTTP Stream.
+The window displays communication between the source and destination.
+- Red represents source traffic.
+- Blue represents destination traffic.
+Search for the following string:
+1=1
+
+The attacker used this condition in a UserID field to test whether the application was vulnerable to SQL injection.
+
+The condition 1=1 is always true. The application returned a database record instead of a login failure, indicating a possible SQL injection vulnerability.
+
+Close the Follow HTTP Stream window and click Clear.
+Step 3: Continue investigating the SQL Injection attack
+1. Locate packet number 19.
+2. Right-click it.
+3. Select Follow → HTTP Stream.
+4. Click Find.
+5. Search for:
+1=1
+
+The manual shows the following test input:
+1' or 1=1 union select database(), user()
+
+This query attempts to retrieve database and user information.
+
+Observed result:
+Database: dvwa
+User: dvwa@localhost
+
+The capture also displays multiple user accounts.
+
+Close the stream window and click Clear.
+Step 4: Investigate database version information
+1. Locate packet number 22.
+2. Right-click it.
+3. Select Follow → HTTP Stream.
+4. Search for 1=1.
+The manual shows this test input:
+1' or 1=1 union select null, version()
+
+This attempts to retrieve the database version information.
+
+Observe the returned version identifier in the HTTP response.
+
+Close the stream window and click Clear.
+Step 5: Investigate database table information
+1. Locate packet number 25.
+2. Right-click it.
+3. Select Follow → HTTP Stream.
+4. Click Find.
+5. Search for:
+users
+
+The manual shows this test input:
+1'or 1=1 union select null, table_name from information_schema.tables
+
+This attempts to retrieve the names of tables from the database metadata.
+
+Observe the table names displayed in the captured response.
+
+Close the stream window and clear the display.
+Step 6: Investigate usernames and password hashes
+1. Locate packet number 28.
+2. Right-click it.
+3. Select Follow → HTTP Stream.
+4. Search for 1=1.
+The manual shows this test input:
+1'or 1=1 union select user, password from users
+
+This attempts to retrieve usernames and password hashes from the users table.
+
+Observe the returned information in the captured response.
+
+Close the Follow HTTP Stream window and close the remaining windows.
+
+Result: Successfully analyzed a captured SQL injection attack and identified 
+how an attacker could retrieve database names, user information, database version, table names and password hashes.

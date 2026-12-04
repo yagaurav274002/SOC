@@ -1,0 +1,183 @@
+Aim: To examine Telnet and SSH traffic, investigate Windows host attacks and analyze malware using Wireshark, Sguil and Kibana.
+
+Requirements:
+- CyberOps Workstation VM
+- Security Onion VM
+- Wireshark
+- Sguil
+- Kibana
+- Terminal
+
+
+A. Examining Telnet and SSH in Wireshark
+Step 1: Start the virtual machine
+1. Start CyberOps Workstation VM.
+2. Login using:
+Username: analyst
+Password: cyberops
+
+3. Open Wireshark.
+4. Select the Loopback (lo) interface.
+5. Start packet capture.
+Step 2: Start a Telnet connection
+
+Open another terminal:
+telnet localhost
+
+Enter the lab username and password when prompted.
+
+Stop the Wireshark capture after login.
+
+Step 3: Examine Telnet traffic
+
+1. Enter this filter in Wireshark:
+telnet
+
+2. Right-click a Telnet packet.
+3. Select Follow → TCP Stream.
+4. Observe the communication.
+You can see the username and password in readable plaintext.
+
+Step 4: Start an SSH connection
+
+Start another Wireshark capture.
+
+Open the terminal:
+ssh localhost
+
+Enter yes if asked to continue connecting, then enter the lab password.
+
+Stop the capture.
+
+Step 5: Examine SSH traffic
+
+1. Apply the filter:
+ssh
+
+2. Right-click an SSHv2 packet.
+3. Select Follow → TCP Stream.
+4. Observe the captured data.
+Unlike Telnet, SSH communication is encrypted and unreadable in the packet stream.
+
+Result: Telnet displays readable credentials, whereas SSH protects communication through encryption.
+
+--------------------------------------------------------------------------------------------------------------
+
+B. Investigating an attack on a Windows host
+This section uses Security Onion, Sguil and Kibana to investigate previously captured security alerts.
+
+Step 1: Open Sguil
+1. Start the Security Onion VM.
+2. Login using:
+Username: analyst
+Password: cyberops
+
+3. Open Sguil.
+4. Login using the same lab credentials.
+5. Click Select All → Start.
+6. Locate the alerts dated 19 March 2019.
+Step 2: Investigate the alerts
+1. Select Alert ID 5.439.
+2. Enable:
+   - Show Packet Data
+   - Show Rule
+3. Examine the packet headers and IDS rule.
+4. Select Alert ID 5.440.
+5. Right-click and select Transcript.
+A transcript displays the communication associated with the alert.
+
+Step 3: Export the suspicious executable
+1. Open the alert transcript.
+2. Close the transcript.
+3. In Wireshark, select:
+   File → Export Objects → HTTP
+4. Save the executable file to the analyst's home directory.
+5. Generate its SHA-256 hash.
+sha256sum filename
+
+6. Copy the hash and examine it using the Cisco Talos File Reputation website mentioned in the manual.
+
+Step 4: Investigate Remcos RAT
+1. Return to Sguil.
+2. Locate Alert ID 5.480.
+3. Identify the event message Remcos RAT Checkin.
+4. Open its transcript.
+5. Examine the remaining related alerts and downloaded executable files.
+Step 5: Investigate using Kibana
+1. Close Sguil.
+2. Open Kibana.
+3. Login using the lab credentials.
+4. Select Last 24 Hours.
+5. Change the Absolute time range to:
+March 1, 2019 – March 31, 2019
+
+6. Locate the event on March 19.
+7. Click the event to narrow the time range.
+Step 6: Examine network logs
+1. Open the All Sensors – Log Type section.
+2. Examine the available log types.
+3. Locate the NIDS Alert Summary.
+4. Filter the alert related to the Dridex malicious SSL certificate.
+5. Examine the source IP address 31.22.4.176.
+6. Open All Logs and expand the relevant log.
+Step 7: Explore Zeek dashboards
+1. Open the HTTP dashboard under Zeek Hunting.
+2. Examine HTTP URIs and HTTP Sites.
+3. Open the DNS dashboard.
+4. Examine DNS Queries.
+Result: Successfully investigated Windows host security alerts and examined network traffic and suspicious 
+malware activity using Sguil and Kibana.
+
+------------------------------------------------------------------------------------------------------------------
+
+C. Investigating a malware exploit
+Step 1: Open Kibana
+1. Start Security Onion.
+2. Login using the lab credentials.
+3. Open Kibana.
+4. Set the Absolute time range to January 2017.
+Step 2: Locate the attack
+1. Open the NIDS Alert Data dashboard.
+2. Locate the NIDS Alerts Over Time graph.
+3. Zoom into the attack event by selecting the graph area.
+4. Click the first event.
+5. Scroll down and expand the first NIDS alert.
+Step 3: Examine the event transcript
+1. Open the alert's _id value.
+2. Pivot to CapME.
+3. Examine the transcript.
+4. Open the HTTP dashboard and examine HTTP Sites.
+Step 4: Investigate using Sguil
+1. Open Sguil.
+2. Enable all sensors and click Start.
+3. Locate the alerts from January 27, 2017.
+4. Enable Show Packet Data and Show Rule.
+5. Examine Alert IDs 5.2, 5.24 and 5.25.
+6. Right-click the relevant alerts and open their transcripts.
+Step 5: Investigate using Wireshark
+1. Right-click Alert ID 5.2.
+2. Pivot to Wireshark.
+3. Change the time display using:
+   View → Time Display Format → Date and Time of Day
+4. Apply the HTTP request filter:
+http.request
+
+5. Examine the HTTP packets.
+6. Select File → Export Objects → HTTP.
+7. Save the required captured files for analysis.
+Step 6: Generate file hashes
+
+Use:
+sha1sum filename
+
+Compare the SHA-1 hash with the hash generated through NetworkMiner.
+
+The manual also asks you to examine the hash and URL using VirusTotal.
+
+Step 7: Examine exploit artifacts
+
+Open the exported files using a text editor and inspect:
+- remodeling-your-kitchen-cabinets.html
+- dle_js.js
+- The exported HTML file
+Result: Successfully investigated malware exploit traffic, security alerts, HTTP objects and suspicious file hashes.

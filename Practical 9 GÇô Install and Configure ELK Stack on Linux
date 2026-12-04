@@ -1,0 +1,182 @@
+Aim: To install and configure the ELK Stack (Elasticsearch, Logstash and Kibana) on Linux for collecting, processing, searching and visualizing log data.
+
+Requirements:
+- Ubuntu Linux
+- Internet connection
+- Terminal
+- Java JDK and JRE
+- Elasticsearch
+- Logstash
+- Kibana
+Part A: Installing and configuring Elasticsearch
+Step 1: Install Java
+sudo apt install default-jdk default-jre -y
+
+
+Verify the installation:
+javac --version
+
+
+Java is required by Elasticsearch to run.
+
+Step 2: Add Elasticsearch repository
+
+Import the GPG key:
+curl -fsSL https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+
+
+Add the Elasticsearch repository:
+sudo sh -c 'echo "deb https://artifacts.elastic.co/packages/7.x/apt stable main" > /etc/apt/sources.list.d/elastic-7.x.list'
+
+
+Update the package list:
+sudo apt update
+
+
+Step 3: Install Elasticsearch
+sudo apt install elasticsearch -y
+
+
+This installs Elasticsearch.
+
+Step 4: Configure Elasticsearch
+
+Open the configuration file:
+sudo nano /etc/elasticsearch/elasticsearch.yml
+
+
+Add or modify these settings:
+network.host: localhost
+http.port: 9200
+path.data: /var/lib/elasticsearch
+path.logs: /var/log/elasticsearch
+
+
+Save the file.
+
+Step 5: Configure JVM options
+
+Take a backup:
+sudo cp /etc/elasticsearch/jvm.options /etc/elasticsearch/jvm.options.backup
+
+
+Open the file:
+sudo nano /etc/elasticsearch/jvm.options
+
+
+The manual specifies these settings:
+-Xms512m
+-Xmx512m
+8-13:-XX:+UseConcMarkSweepGC
+8-13:-XX:CMSInitiatingOccupancyFraction=75
+8-13:-XX:+UseCMSInitiatingOccupancyOnly
+14-:-XX:+UseG1GC
+-Djava.io.tmpdir=${ES_TMPDIR}
+-XX:+HeapDumpOnOutOfMemoryError
+-XX:HeapDumpPath=/var/lib/elasticsearch
+-XX:ErrorFile=/var/log/elasticsearch/hs_err_pid%p.log
+
+
+Save the changes.
+
+Step 6: Set proper permissions
+
+Execute the following commands:
+sudo chown root:elasticsearch /etc/elasticsearch/jvm.options
+sudo chmod 660 /etc/elasticsearch/jvm.options
+
+
+Create a temporary directory:
+sudo mkdir -p /var/tmp/elasticsearch
+
+
+Set permissions:
+sudo chown elasticsearch:elasticsearch /var/tmp/elasticsearch
+sudo chmod 750 /var/tmp/elasticsearch
+
+
+Configure Elasticsearch directories:
+sudo chown -R elasticsearch:elasticsearch /var/lib/elasticsearch
+sudo chown -R elasticsearch:elasticsearch /var/log/elasticsearch
+
+
+sudo chmod -R 750 /var/lib/elasticsearch
+sudo chmod -R 750 /var/log/elasticsearch
+
+
+Step 7: Start Elasticsearch
+
+Reload systemd:
+sudo systemctl daemon-reload
+
+
+Start Elasticsearch:
+sudo systemctl start elasticsearch
+
+
+Enable automatic startup:
+sudo systemctl enable elasticsearch
+
+
+Check its status:
+sudo systemctl status elasticsearch
+
+
+Step 8: Verify Elasticsearch
+curl -X GET "localhost:9200"
+
+
+Expected result: Elasticsearch returns JSON information containing its name, cluster name, version and tagline.
+Part B: Installing and configuring Logstash
+Step 1: Install Logstash
+sudo apt install logstash -y
+
+
+Logstash is used to collect, process and transform log data.
+
+Step 2: Start Logstash
+sudo systemctl start logstash
+
+
+Enable automatic startup:
+sudo systemctl enable logstash
+
+
+Part C: Installing and configuring Kibana
+Step 1: Install Kibana
+sudo apt install kibana -y
+
+
+Kibana is used to visualize and analyze log data.
+
+Step 2: Configure Kibana
+
+Open the configuration file:
+sudo nano /etc/kibana/kibana.yml
+
+
+Add or modify:
+server.port: 5601
+server.host: "localhost"
+elasticsearch.hosts: ["http://localhost:9200"]
+
+
+Save the file.
+
+Step 3: Start Kibana
+sudo systemctl start kibana
+
+
+Enable automatic startup:
+sudo systemctl enable kibana
+
+
+Step 4: Access Kibana
+
+Open your browser and visit:
+http://localhost:5601
+
+
+Expected result: The Kibana web interface should open.
+
+Result: Successfully installed and configured Elasticsearch, Logstash and Kibana on Linux.

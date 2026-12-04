@@ -1,0 +1,139 @@
+Aim: To perform encryption, decryption and hashing of files using ZIP tools and OpenSSL.
+
+Requirements:
+- CyberOps Workstation VM
+- Linux Terminal
+- ZIP utility
+- fcrackzip
+- OpenSSL
+A. Encrypting and decrypting data using a ZIP tool
+
+Step 1: Create a directory
+mkdir first
+cd first
+
+- mkdir creates a directory.
+- cd enters the directory.
+
+Step 2: Create three sample files
+echo "This is my first practical 1" > sample1.txt
+echo "This is my first practical 2" > sample2.txt
+echo "This is my first practical 3" > sample3.txt
+
+The echo command writes text into files. The > symbol creates a file or overwrites its contents.
+
+Step 3: Encrypt the files
+zip -e file1.zip sample1.txt sample2.txt sample3.txt
+
+Enter password:
+g
+
+Create another ZIP file:
+zip -e file2.zip sample1.txt sample2.txt sample3.txt
+
+Enter password:
+w1
+
+Step 4: Decrypt the ZIP file
+unzip file1.zip
+
+Enter password g when prompted.
+
+Step 5: Crack the ZIP passwords using fcrackzip
+
+First, view the help menu:
+fcrackzip --help
+
+Try cracking the first ZIP:
+fcrackzip -vul 1-2 file1.zip
+
+Try cracking the second ZIP:
+fcrackzip -vul 1-2 file2.zip
+
+Command explanation:
+Option	Meaning
+-v	Verbose mode
+-u	Test password by attempting to unzip
+-l 1-2	Password length between 1 and 2 characters
+
+
+Expected result:
+- file1.zip → Password g
+- file2.zip → Password w1
+Use password-cracking tools only on your own lab files.
+
+-------------------------------------------------------------------------------------------
+
+B. Encrypting and decrypting data using OpenSSL
+Step 1: Create a text file
+echo "hello world" > text1.txt
+
+Step 2: Encrypt the file
+openssl aes-256-cbc -a -in text1.txt -out text2.txt
+
+Enter and confirm a password.
+
+Step 3: View encrypted content
+cat text2.txt
+
+You will see unreadable encrypted text.
+
+Step 4: Decrypt the file
+openssl aes-256-cbc -a -d -in text2.txt -out text3.txt
+
+Enter the same password.
+
+Step 5: View decrypted content
+cat text3.txt
+
+Expected output:
+hello world
+
+Step 6: Create and encrypt a custom file
+nano letter_to_grandma.txt
+
+Enter some text, then save using Ctrl + O, Enter and Ctrl + X.
+
+Encrypt it:
+openssl aes-256-cbc -a -in letter_to_grandma.txt -out msg.enc
+
+Step 7: Decrypt the custom file
+openssl aes-256-cbc -a -d -in msg.enc -out text4.txt
+
+View the decrypted content:
+cat text4.txt
+
+Expected result: The contents of the original and decrypted files should match.
+
+--------------------------------------------------------------------------------------------------
+
+C. Hashing files using OpenSSL
+Step 1: Create a text file
+nano letter_to_grandma.txt
+
+Enter some text and save it.
+
+Step 2: Generate SHA-256 hash
+openssl sha256 letter_to_grandma.txt
+
+Step 3: Generate SHA-512 hash
+openssl sha512 letter_to_grandma.txt
+
+Copy both hash values.
+
+Step 4: Modify the original file
+nano letter_to_grandma.txt
+
+Change a word, for example, change delicious to amazing.
+
+Save the file.
+
+Step 5: Generate hashes again
+openssl sha256 letter_to_grandma.txt
+openssl sha512 letter_to_grandma.txt
+
+Step 6: Compare the hashes
+
+The new hash values will be different from the original values because the file content has changed.
+
+Result: Successfully performed ZIP encryption, OpenSSL encryption/decryption and SHA-256/SHA-512 hashing.

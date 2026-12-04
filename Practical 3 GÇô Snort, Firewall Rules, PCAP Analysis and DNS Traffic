@@ -1,0 +1,144 @@
+Aim: To demonstrate the use of Snort and firewall rules, extract executable files from PCAP captures and explore DNS traffic using Wireshark.
+
+Requirements:
+- CyberOps Workstation VM
+- Oracle VirtualBox
+- Wireshark
+- Mininet
+- Snort
+- Terminal
+
+
+A. Demonstrate the use of Snort and Firewall Rules
+Step 1: Prepare the virtual environment
+1. Open Oracle VirtualBox.
+2. Select CyberOps Workstation.
+3. Open Machine → Settings → Network.
+4. Select Bridged Adapter (or NAT if required by your network).
+5. Click OK.
+Step 2: Configure the network
+
+Start CyberOps Workstation and open Terminal.
+
+Run:
+sudo ./lab.support.files/scripts/configure_as_dhcp.sh
+
+Enter the analyst password when prompted.
+
+Step 3: Verify the network
+ifconfig
+
+Check whether the VM has received an IP address.
+
+Test internet connectivity:
+ping www.cisco.com
+
+Press Ctrl + C to stop pinging.
+
+Step 4: Start the Mininet topology
+sudo ./lab.support.files/scripts/cyberops_extended_topo_no_fw.py
+
+Enter the password if requested.
+
+Wait until the following prompt appears:
+mininet>
+
+Step 5: Open the R1 terminal
+
+At the Mininet prompt, enter:
+xterm R1
+
+This opens a terminal for the R1 router.
+
+Result: Prepared the CyberOps network environment and started the Mininet topology.
+
+Note: The provided pages 17–18 show these environment preparation steps, but do not provide the 
+complete subsequent Snort/firewall rule configuration commands. I have not invented those commands.
+
+-----------------------------------------------------------------------------------------
+
+B. Extract an executable from a PCAP file
+Step 1: Open the PCAP directory
+cd lab.support.files/pcaps
+
+View the available files:
+ls -l
+
+The manual uses nimda.download.pcap.
+
+Step 2: Open the PCAP file
+wireshark nimda.download.pcap &
+
+This opens the captured network traffic in Wireshark.
+
+Step 3: Examine HTTP traffic
+1. Select packet number 4.
+2. Expand the Hypertext Transfer Protocol section.
+3. Observe the HTTP GET request.
+4. Right-click the first TCP packet.
+5. Select Follow → TCP Stream.
+This helps reconstruct the TCP communication.
+
+Step 4: Extract the executable
+1. Select the HTTP GET request packet.
+2. Navigate to:
+   File → Export Objects → HTTP
+3. Find Nimda.Amm.exe.
+4. Select the file.
+5. Click Save As.
+6. Save it in the analyst home directory.
+Step 5: Verify the downloaded file
+cd /home/analyst
+ls -l
+
+Check the file type:
+file W32.Nimda.Amm.exe
+
+Expected result: The file is identified as a Windows executable.
+
+---------------------------------------------------------------------------------------
+
+C. Explore DNS traffic using Wireshark
+Step 1: Start Wireshark
+1. Open Wireshark.
+2. Select an active network interface.
+3. Start packet capture.
+Step 2: Clear the DNS cache
+
+On Windows Command Prompt:
+ipconfig /flushdns
+
+This clears the previously cached DNS records.
+
+Step 3: Generate DNS traffic
+
+Open a browser or visit a website such as:
+www.cisco.com
+
+Stop the Wireshark capture.
+
+Step 4: Apply the DNS filter
+
+Enter:
+udp.port == 53
+
+This displays DNS-related UDP traffic.
+
+Step 5: Examine DNS query packets
+1. Select the packet containing Standard query and A www.cisco.com.
+2. Expand Ethernet II.
+3. Expand Internet Protocol Version 4.
+4. Expand User Datagram Protocol.
+5. Expand Domain Name System (query).
+6. Examine Flags and Queries.
+You can also check the computer's IP and MAC addresses using:
+ipconfig /all
+
+arp -a
+
+Step 6: Examine DNS response packets
+1. Select the corresponding Standard query response packet.
+2. Expand Domain Name System (response).
+3. Expand Flags, Queries and Answers.
+4. Examine the CNAME and A records.
+Result: Successfully examined DNS requests and responses and extracted an executable file from a PCAP capture.

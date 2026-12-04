@@ -1,0 +1,70 @@
+Aim: To install and configure Splunk Enterprise on Ubuntu Linux and access its web interface for log monitoring and analysis.
+
+Requirements:
+- Ubuntu Linux
+- Internet connection
+- Terminal
+- Splunk Enterprise package
+- Sufficient disk space and system resources
+Step 1: Open Terminal
+Navigate to the Downloads directory:
+cd Downloads
+
+
+This is where the Splunk installation package will be downloaded.
+Step 2: Download Splunk Enterprise
+The manual provides this download command:
+wget -O splunk-9.4.0-6b4ebe426ca6-linux-amd64.deb "https://download.splunk.com/products/splunk/releases/9.4.0/linux/splunk-9.4.0-6b4ebe426ca6-linux-amd64.deb"
+
+
+This downloads the Splunk Enterprise Debian package.
+
+View the downloaded file:
+ls
+
+
+Step 3: Install Splunk Enterprise
+Execute:
+sudo apt install ./splunk-9.4.0-6b4ebe426ca6-linux-amd64.deb
+
+
+This installs Splunk Enterprise on Ubuntu.
+Step 4: Start Splunk Enterprise
+Execute:
+sudo /opt/splunk/bin/splunk start --accept-license
+
+
+This starts Splunk and accepts its software license.
+
+When prompted, enter:
+y
+
+
+Step 5: Create an administrator account
+Splunk will ask you to create an administrator password.
+
+Enter a secure password and confirm it.
+
+Keep this password because you will need it to access the Splunk web interface.
+Step 6: Start the Splunk web interface
+sudo /opt/splunk/bin/splunk start
+
+
+Wait for Splunk to start.
+
+The terminal will display the address of the Splunk web interface.
+Step 7: Open Splunk in the browser
+1. Find the web interface URL displayed in Terminal.
+2. Open the URL in your browser.
+3. Enter the login credentials.
+Username: admin
+Password: Your created password
+
+
+Step 8: Explore Splunk
+After successful login, you can use Splunk to:
+- Ingest log data.
+- Search log records.
+- Monitor system activity.
+- Analyze security events.
+Result: Successfully installed and started Splunk Enterprise on Linux and accessed its web interface.

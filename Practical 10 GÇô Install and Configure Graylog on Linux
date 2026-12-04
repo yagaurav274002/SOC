@@ -1,0 +1,192 @@
+Aim: To install and configure Graylog on Linux for centralized log management, monitoring and analysis.
+
+Requirements:
+- Ubuntu Linux
+- Internet connection
+- Terminal
+- Java
+- MongoDB
+- Elasticsearch
+- Graylog Server
+Step 1: Install prerequisites
+Update the package repository:
+sudo apt-get update
+
+
+Install the required packages:
+sudo apt-get install apt-transport-https openjdk-11-jre-headless uuid-runtime pwgen
+
+
+These packages provide Java and utilities required by Graylog.
+Step 2: Install MongoDB
+sudo apt-get install mongodb-server
+
+
+MongoDB is used by Graylog to store configuration and metadata.
+Step 3: Install Elasticsearch
+Add the Elasticsearch GPG key:
+wget -qO - https://artifacts.elastic.co/GPG-KEY-elasticsearch | sudo apt-key add -
+
+
+Add the repository:
+echo "deb https://artifacts.elastic.co/packages/oss-7.x/apt stable main" | sudo tee /etc/apt/sources.list.d/elastic-7.x.list
+
+
+Update packages:
+sudo apt-get update
+
+
+Install Elasticsearch:
+sudo apt-get install elasticsearch-oss
+
+
+Step 4: Configure Elasticsearch
+Open its configuration file:
+sudo nano /etc/elasticsearch/elasticsearch.yml
+
+
+Add the following settings:
+cluster.name: graylog
+action.auto_create_index: false
+
+
+Save the file.
+Step 5: Start Elasticsearch
+Reload systemd:
+sudo systemctl daemon-reload
+
+
+Enable Elasticsearch:
+sudo systemctl enable elasticsearch
+
+
+Start Elasticsearch:
+sudo systemctl start elasticsearch
+
+
+Step 6: Install Graylog
+Download the Graylog repository package:
+wget https://packages.graylog2.org/repo/packages/graylog-4.3-repository_latest.deb
+
+
+Install the repository:
+sudo dpkg -i graylog-4.3-repository_latest.deb
+
+
+Update the package list:
+sudo apt-get update
+
+
+Install Graylog Server:
+sudo apt-get install graylog-server
+
+
+Step 7: Generate Graylog password secret
+Execute:
+pwgen -N 1 -s 96
+
+
+This generates a secure random password secret.
+
+Copy the generated value.
+
+Generate the administrator password hash:
+echo -n "your_password" | sha256sum | cut -d" " -f1
+
+
+Replace your_password with your desired administrator password.
+
+Copy the generated hash.
+Step 8: Configure Graylog
+Open the configuration file:
+sudo nano /etc/graylog/server/server.conf
+
+
+Add or modify the following settings:
+password_secret = YOUR_GENERATED_SECRET
+root_password_sha2 = YOUR_GENERATED_HASH
+http_bind_address = 0.0.0.0:9000
+
+
+Replace the placeholders with your actual generated values.
+
+Save the file.
+Step 9: Start Graylog Server
+Reload systemd:
+sudo systemctl daemon-reload
+
+
+Enable Graylog:
+sudo systemctl enable graylog-server
+
+
+Start Graylog:
+sudo systemctl start graylog-server
+
+
+Step 10: Check service status
+Check Elasticsearch:
+sudo systemctl status elasticsearch
+
+
+Check MongoDB:
+sudo systemctl status mongodb
+
+
+Check Graylog:
+sudo systemctl status graylog-server
+
+
+Expected result: The services should be running successfully.
+Step 11: Configure the firewall
+If UFW is enabled, allow the required ports:
+sudo ufw allow 9000/tcp
+
+
+sudo ufw allow 12201/udp
+
+
+sudo ufw allow 12201/tcp
+
+
+Port explanation:
+Port	Purpose
+9000	Graylog web interface
+12201 UDP	GELF UDP
+12201 TCP	GELF TCP
+
+Step 12: Access Graylog
+Open a browser and visit:
+http://YOUR_SERVER_IP:9000
+
+
+Login:
+Username: admin
+Password: Your configured password
+
+
+Expected result: Graylog web interface opens successfully.
+Additional configuration (as given in the manual)
+Increase Elasticsearch memory limits
+sudo nano /etc/elasticsearch/jvm.options
+
+
+Modify:
+-Xms2g
+-Xmx2g
+
+
+Configure system limits
+sudo nano /etc/security/limits.conf
+
+
+Add:
+elasticsearch soft nofile 65536
+elasticsearch hard nofile 65536
+
+
+View Graylog logs
+sudo tail -f /var/log/graylog-server/server.log
+
+
+Result: Successfully installed and configured Graylog Server and accessed its web interface for centralized log management.

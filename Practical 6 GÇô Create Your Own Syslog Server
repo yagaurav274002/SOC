@@ -1,0 +1,76 @@
+Aim: To install and configure a Syslog Server on Ubuntu to collect and monitor system logs.
+
+Requirements:
+- Ubuntu Linux
+- Terminal
+- Internet connection
+- rsyslog package
+Step 1: Update the package repository
+Open Terminal and execute:
+sudo apt update
+
+
+This updates the package list.
+Step 2: Install rsyslog
+sudo apt install rsyslog -y
+
+
+This installs rsyslog, which is used to collect and manage system logs.
+Step 3: Enable the rsyslog service
+sudo systemctl enable rsyslog
+
+
+This enables rsyslog to start automatically when the system boots.
+Step 4: Start the rsyslog service
+sudo systemctl start rsyslog
+
+
+Check whether it is running:
+sudo systemctl status rsyslog
+
+
+Expected result: The service should show active (running).
+Step 5: Configure rsyslog to receive remote logs
+Open the configuration file:
+sudo nano /etc/rsyslog.conf
+
+
+Find and enable the following TCP configuration:
+module(load="imtcp")
+input(type="imtcp" port="514")
+
+
+Enable the following UDP configuration:
+module(load="imudp")
+input(type="imudp" port="514")
+
+
+Save the file:
+- Press Ctrl + O.
+- Press Enter.
+- Press Ctrl + X.
+Explanation: Port 514 is the standard Syslog port. TCP and UDP allow remote devices to send logs to the server.
+Step 6: Restart rsyslog
+sudo systemctl restart rsyslog
+
+
+This applies the configuration changes.
+Step 7: Verify the Syslog Server
+sudo netstat -tulnp | grep 514
+
+
+This checks whether the server is listening on port 514.
+Step 8: Test remote logging
+On the client machine, execute:
+logger -n SERVER_IP -P 514 "Test message from client"
+
+
+Replace SERVER_IP with the actual IP address of your Syslog Server.
+
+On the server, check the logs:
+sudo tail -f /var/log/syslog
+
+
+Expected result: The test message should appear in the server logs.
+
+Result: Successfully installed and configured a Syslog Server using rsyslog to receive remote log messages.
