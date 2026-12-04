@@ -1,0 +1,178 @@
+Aim: To examine HTTP and HTTPS network traffic and explore Windows processes, threads, handles and registry entries.
+
+Requirements:
+- CyberOps Workstation VM
+- Wireshark
+- tcpdump
+- Windows operating system
+- Windows Sysinternals Suite
+- Process Explorer
+
+
+A. Using Wireshark to examine HTTP and HTTPS traffic
+Part 1: Capture and view HTTP traffic
+
+Step 1: Start the virtual machine
+
+Start CyberOps Workstation VM.
+
+Login:
+Username: analyst
+Password: cyberops
+
+Step 2: Check network interfaces
+
+Open Terminal:
+ip address
+
+Identify the active network interface. The manual uses enp0s3.
+
+Step 3: Start packet capture using tcpdump
+sudo tcpdump -i enp0s3 -s 0 -w httpdump.pcap
+
+Enter the password when prompted.
+
+Explanation:
+- tcpdump captures network packets.
+- -i enp0s3 selects the network interface.
+- -s 0 captures complete packets.
+- -w httpdump.pcap saves the capture into a file.
+Step 4: Generate HTTP traffic
+1. Open the browser inside the VM.
+2. Visit:
+http://www.altoromutual.com/login.jsp
+
+3. Enter the lab credentials specified in the manual:
+Username: Admin
+Password: Admin
+
+4. Click Login.
+5. Close the browser.
+Step 5: Stop the packet capture
+
+Return to Terminal and press:
+Ctrl + C
+
+Step 6: Examine the captured HTTP traffic
+1. Open the home directory.
+2. Open httpdump.pcap using Wireshark.
+3. Apply this filter:
+http
+
+4. Locate a POST request.
+5. Expand:
+   HTML Form URL Encoded: application/x-www-form-urlencoded
+You can observe the HTTP form data in the captured traffic.
+
+Part 2: Capture and view HTTPS traffic
+
+Step 7: Start another packet capture
+sudo tcpdump -i enp0s3 -s 0 -w httpsdump.pcap
+
+Step 8: Generate HTTPS traffic
+1. Open the browser.
+2. Visit:
+https://www.netacad.com
+
+3. Click Login.
+4. Close the browser.
+Step 9: Stop the capture
+
+Press Ctrl + C in Terminal.
+
+Step 10: Examine HTTPS traffic
+1. Open httpsdump.pcap in Wireshark.
+2. Apply this filter:
+tcp.port==443
+
+3. Select a relevant packet.
+4. Expand the Encrypted Application Data section.
+Expected observation:
+- HTTP traffic can expose readable application data.
+- HTTPS encrypts application data, making its contents unreadable in an ordinary packet capture.
+
+---------------------------------------------------------------------------------------------------------------
+
+B. Exploring Processes, Threads, Handles and Windows Registry
+Part 1: Exploring processes
+
+Step 1: Download Windows Sysinternals Suite
+
+Download it from the Microsoft Sysinternals website.
+
+Extract the downloaded files.
+
+Step 2: Open Process Explorer
+1. Open the extracted SysinternalsSuite folder.
+2. Run:
+procexp.exe
+
+3. Accept the license agreement.
+4. Process Explorer displays currently running processes.
+Step 3: Identify an active process
+1. Open a web browser.
+2. In Process Explorer, use the Find Window's Process icon.
+3. Drag the icon onto the browser window.
+4. Observe the highlighted browser process.
+You can right-click the selected process and choose Kill Process in the lab exercise.
+
+Step 4: Explore another process
+1. Open Command Prompt.
+2. Use the Find Window's Process icon on the Command Prompt window.
+3. Observe the highlighted process.
+The manual identifies:
+Process	Meaning
+cmd.exe	Command Prompt process
+explorer.exe	Parent process
+conhost.exe	Child process
+
+
+Run a ping command in Command Prompt and observe the process activity.
+
+Part 2: Exploring threads and handles
+
+Step 5: Examine threads
+1. In Process Explorer, right-click conhost.exe.
+2. Select Properties.
+3. Open the Threads tab.
+4. Examine the active threads.
+Step 6: Examine handles
+1. In Process Explorer, select View.
+2. Select Lower Pane View.
+3. Choose Handles.
+4. Examine the handles associated with conhost.exe.
+Part 3: Exploring Windows Registry
+
+Step 7: Open Registry Editor
+
+Press Start and search for:
+regedit
+
+Open Registry Editor and allow permission if prompted.
+
+Step 8: Understand the five registry hives
+Registry hive	Purpose
+HKEY_CLASSES_ROOT	File associations and application classes
+HKEY_CURRENT_USER	Current user's settings
+HKEY_LOCAL_MACHINE	Local computer configuration
+HKEY_USERS	Settings of all users
+HKEY_CURRENT_CONFIG	Current hardware configuration
+
+
+Step 9: Locate EulaAccepted
+
+Navigate to:
+HKEY_CURRENT_USER
+\Software
+\Sysinternals
+\Process Explorer
+
+Find the EulaAccepted registry value.
+
+Step 10: Modify the registry value
+1. Double-click EulaAccepted.
+2. Observe its current value, which is 1.
+3. Change the value to 0.
+4. Click OK.
+5. Open Process Explorer again and observe the license agreement behavior.
+Result: Successfully examined HTTP/HTTPS traffic, Windows processes, threads, handles and registry settings.
